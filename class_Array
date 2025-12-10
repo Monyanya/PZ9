@@ -1,0 +1,54 @@
+#include <iostream>
+#include <vector>
+#include <stdexcept>
+#include <type_traits>
+#include <cmath>
+#include <typeinfo>
+
+template<typename T>
+class Array {
+    std::vector<T> data;
+public:
+    Array(size_t size) : data(size) {}
+
+    void set(size_t index, T value) {
+        if constexpr (std::is_arithmetic<T>::value) {
+            if (value < -100 || value > 100)
+                throw std::invalid_argument("Value out of range");
+        }
+        if (index >= data.size())
+            throw std::out_of_range("Index out of range");
+        data[index] = value;
+    }
+
+    T get(size_t index) const {
+        if (index >= data.size())
+            throw std::out_of_range("Index out of range");
+        return data[index];
+    }
+
+    size_t size() const {
+        return data.size();
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const Array<T>& arr) {
+        for (size_t i = 0; i < arr.size(); ++i) {
+            os << arr.data[i];
+            if (i + 1 != arr.size()) os << " ";
+        }
+        return os;
+    }
+
+    double distance(const Array<T>& other) const {
+        if (!std::is_arithmetic<T>::value)
+            throw std::bad_typeid();
+        if (data.size() != other.size())
+            throw std::invalid_argument("Arrays must have the same size");
+        double sum = 0;
+        for (size_t i = 0; i < data.size(); ++i) {
+            double diff = static_cast<double>(data[i]) - static_cast<double>(other.data[i]);
+            sum += diff * diff;
+        }
+        return std::sqrt(sum);
+    }
+};
